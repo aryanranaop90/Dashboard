@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Earning Dashboard</title>
+    <!-- Chart.js CDN for visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* --- Default Theme Variables (Orange/Green) --- */
+        :root {
+            --color-primary: #00A651; /* Green */
+            --color-secondary: #FF7A00; /* Orange */
+            --color-light-secondary: #FFA040; /* Light Orange */
+            --color-bg-light: #f7f9fc;
+            --color-text-dark: #2c3e50;
+            --color-shadow: rgba(0, 0, 0, 0.08);
+            --border-radius-lg: 18px;
+            --border-radius-md: 10px;
+        }
+
+        /* --- Global Styles and Typography --- */
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--color-bg-light);
+            color: var(--color-text-dark);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        /* --- Header and Navigation --- */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-weight: 800;
+            font-size: 2.2em;
+            color: var(--color-primary);
+            margin: 0;
+        }
+
+        /* --- Card Styles --- */
+        .card {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px var(--color-shadow);
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+        
+        /* --- Dashboard Layout --- */
+        #dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        #total-earnings-card {
+            background: linear-gradient(135deg, var(--color-primary) 0%, #36d182 100%);
+            color: white;
+            padding: 30px;
+        }
+        
+        #total-earnings-card h2 {
+            font-size: 1.3em;
+            font-weight: 500;
+            opacity: 0.9;
+            margin: 0 0 10px 0;
+        }
+
+        #total-earnings {
+            font-size: 3.8em;
+            font-weight: 900;
+            line-height: 1.1;
+            letter-spacing: -2px;
+        }
+        
+        /* --- Earning Sources List --- */
+        .sources-section {
+            grid-column: 1 / -1; /* Full width */
+        }
+
+        #source-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .source-item {
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 6px solid var(--color-light-secondary);
+            padding: 15px 20px;
+        }
+        .source-item:hover {
+            border-left: 6px solid var(--color-primary);
+            transform: translateY(-2px);
+        }
+
+        .source-name {
+            font-weight: 700;
+            font-size: 1.2em;
+        }
+
+        .source-total {
+            color: var(--color-primary);
+            font-weight: 700;
+            font-size: 1.3em;
+        }
+        
+        /* --- Buttons --- */
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s ease, transform 0.1s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-primary {
+            background-color: var(--color-primary);
+            color: white;
+        }
+        .btn-primary:hover { background-color: #008f43; }
+        
+        .btn-secondary {
+            background-color: var(--color-secondary);
+            color: white;
+        }
+        .btn-secondary:hover { background-color: #d16200; }
+        
+        .btn-light {
+            background-color: var(--color-bg-light);
+            color: var(--color-text-dark);
+            border: 1px solid #ddd;
+        }
+        .btn-light:hover { background-color: #e5e9f0; }
+
+        /* --- Detail View Layout --- */
+        #detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 25px;
+            margin-top: 25px;
+        }
+
+        #detail-view h2 {
+            color: var(--color-secondary);
+            font-size: 2em;
+            margin: 0;
+        }
+        
+        /* --- Earnings List Styling --- */
+        #earning-list-container {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .earning-entry {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--color-bg-light);
+        }
+
+        .earning-amount {
+            font-weight: 700;
+            color: var(--color-primary);
+        }
+        
+        .earning-date {
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+
+        /* --- Modal and Forms --- */
+        .modal {
+            /* ... (Standard modal CSS from previous version) ... */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: var(--border-radius-lg);
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .form-group label {
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius-md);
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--color-secondary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.2);
+        }
+        
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        /* --- Media Queries for Responsiveness --- */
+        @media (max-width: 900px) {
+            #dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            #detail-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            #total-earnings {
+                font-size: 3em;
+            }
+            .btn {
+                padding: 10px 20px;
+            }
+            .modal-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <h1 id="app-title">馃挵 Professional Dashboard</h1>
+            <button class="btn btn-light" id="open-settings-btn">
+                <span class="btn-icon">鈿欙笍</span> Settings
+            </button>
+        </div>
+
+        <!-- DASHBOARD VIEW -->
+        <div id="dashboard-view">
+            
+            <div id="dashboard-grid">
+                <!-- 1. Total Earnings Card -->
+                <div id="total-earnings-card" class="card">
+                    <h2>Total Lifetime Earnings</h2>
+                    <div id="total-earnings">0</div>
+                </div>
+
+                <!-- 2. Global Contribution Pie Chart -->
+                <div class="card">
+                    <h3 style="margin-top: 0;">Global Source Contribution</h3>
+                    <div style="height: 250px;">
+                        <canvas id="global-contribution-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Earning Sources Section -->
+            <div class="card sources-section">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h3 style="margin: 0;">Your Earning Sources</h3>
+                    <button class="btn btn-primary" id="add-source-btn">
+                        <span class="btn-icon">鉃�</span> Add Source
+                    </button>
+                </div>
+
+                <!-- Earning Sources List -->
+                <div id="source-list">
+                    <!-- Source cards will be injected here -->
+                </div>
+            </div>
+            
+        </div>
+        
+        <!-- DETAIL VIEW -->
+        <div id="detail-view" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 id="detail-source-name"></h2>
+                <div>
+                    <button class="btn btn-primary" id="add-earning-btn">
+                        <span class="btn-icon">馃挼</span> Add Earning
+                    </button>
+                    <button class="btn btn-light" id="back-to-dashboard-btn" style="margin-left: 10px;">
+                        <span class="btn-icon">鈫�</span> Back
+                    </button>
+                </div>
+            </div>
+            
+            <div id="detail-grid">
+                
+                <!-- 1. Source Contribution Pie Chart Card -->
+                <div class="card">
+                    <h3>Contribution to Global Total</h3>
+                    <div style="height: 280px; display: flex; justify-content: center;">
+                        <canvas id="contribution-chart"></canvas>
+                    </div>
+                </div>
+
+                <!-- 2. Earnings List Card -->
+                <div class="card">
+                    <h3>Earning History</h3>
+                    <div id="earning-list-container">
+                        <ul id="source-earnings-list" style="list-style: none; padding: 0;">
+                            <!-- Earnings entries injected here -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MODALS -->
+
+    <!-- Modal for Adding Source (Hidden by default) -->
+    <div id="source-modal" class="modal">
+        <div class="modal-content">
+            <h3 style="color: var(--color-secondary);">Add New Earning Source</h3>
+            <form id="add-source-form">
+                <div class="form-group">
+                    <label for="source-name">Source Name</label>
+                    <input type="text" id="source-name" required placeholder="e.g., YouTube Ad Revenue">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-light" onclick="closeModal('source-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Source</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Modal for Adding Earning (Hidden by default) -->
+    <div id="earning-modal" class="modal">
+        <div class="modal-content">
+            <h3 style="color: var(--color-secondary);">Log New Income</h3>
+            <form id="add-earning-form">
+                <div class="form-group">
+                    <label for="earning-amount">Amount</label>
+                    <input type="number" id="earning-amount" step="0.01" required min="0.01" placeholder="e.g., 500.00">
+                </div>
+                <div class="form-group">
+                    <label for="earning-date">Date</label>
+                    <input type="date" id="earning-date" required>
+                </div>
+                <input type="hidden" id="current-source-id">
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-light" onclick="closeModal('earning-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Log Earning</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal">
+        <div class="modal-content">
+            <h3 style="color: var(--color-secondary);">App Settings</h3>
+            <form id="settings-form">
+                
+                <div class="form-group">
+                    <label for="currency-symbol">Currency Symbol</label>
+                    <input type="text" id="currency-symbol" maxlength="5" required>
+                    <small>Example: $, 鈧�, 拢, 楼, AUD</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="ui-theme">UI Color Theme</label>
+                    <select id="ui-theme">
+                        <option value="orange-green">Orange & Green (Default)</option>
+                        <option value="blue-purple">Blue & Purple</option>
+                        <option value="red-cyan">Red & Cyan</option>
+                    </select>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-light" onclick="closeModal('settings-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Settings</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <script>
+        // --- CONSTANTS AND STATE ---
+        const LOCAL_STORAGE_KEY = 'earningDashboardProData';
+        let APP_STATE = {
+            sources: [],
+            currentSourceId: null,
+            settings: {
+                currencySymbol: '$',
+                theme: 'orange-green'
+            }
+        };
+        let globalChartInstance = null;
+        let detailChartInstance = null;
+
+        // Theme Definitions
+        const THEMES = {
+            'orange-green': { primary: '#00A651', secondary: '#FF7A00', lightSecondary: '#FFA040' },
+            'blue-purple': { primary: '#6A0DAD', secondary: '#007FFF', lightSecondary: '#4d9eff' }, // Purple & Vivid Blue
+            'red-cyan': { primary: '#E74C3C', secondary: '#1ABC9C', lightSecondary: '#48c9b0' } // Red & Cyan
+        };
+
+        const generateUUID = () => Math.random().toString(36).substring(2, 9) + Date.now().toString(36);
+
+        // --- LOCAL STORAGE AND DATA MANAGEMENT ---
+
+        const loadData = () => {
+            const data = localStorage.getItem(LOCAL_STORAGE_KEY);
+            if (data) {
+                const parsedData = JSON.parse(data);
+                APP_STATE.sources = parsedData.sources || [];
+                // Merge loaded settings with defaults
+                APP_STATE.settings = { ...APP_STATE.settings, ...parsedData.settings };
+            }
+        };
+
+        const saveData = () => {
+            const dataToSave = {
+                sources: APP_STATE.sources,
+                settings: APP_STATE.settings
+            };
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(dataToSave));
+        };
+
+        // --- UTILITY CALCULATIONS ---
+
+        const calculateSourceTotal = (source) => {
+            if (!source.earnings || source.earnings.length === 0) return 0;
+            return source.earnings.reduce((sum, e) => sum + parseFloat(e.amount), 0);
+        };
+
+        const calculateGlobalTotal = () => {
+            return APP_STATE.sources.reduce((sum, source) => sum + calculateSourceTotal(source), 0);
+        };
+        
+        const formatCurrency = (value) => {
+            const symbol = APP_STATE.settings.currencySymbol;
+            return `${symbol}${parseFloat(value).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
+        };
+
+        // --- UI & ANIMATION FUNCTIONS ---
+
+        const animateNumberCounter = (targetElementId, finalValue) => {
+            const element = document.getElementById(targetElementId);
+            const startValue = parseFloat(element.innerText.replace(APP_STATE.settings.currencySymbol, '').replace(/,/g, '')) || 0;
+            const duration = 1200; 
+            let startTimestamp = null;
+
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                
+                const currentValue = startValue + (finalValue - startValue) * progress;
+                
+                element.innerText = formatCurrency(currentValue);
+
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+
+            window.requestAnimationFrame(step);
+        };
+
+        const openModal = (id) => { document.getElementById(id).style.display = 'flex'; };
+        const closeModal = (id) => { document.getElementById(id).style.display = 'none'; };
+
+        // --- THEME MANAGEMENT ---
+
+        const applyTheme = (themeName) => {
+            const theme = THEMES[themeName];
+            if (theme) {
+                document.documentElement.style.setProperty('--color-primary', theme.primary);
+                document.documentElement.style.setProperty('--color-secondary', theme.secondary);
+                document.documentElement.style.setProperty('--color-light-secondary', theme.lightSecondary);
+            }
+        };
+
+
+        // --- RENDERING FUNCTIONS ---
+
+        const renderDashboard = () => {
+            const globalTotal = calculateGlobalTotal();
+            animateNumberCounter('total-earnings', globalTotal);
+            renderSourceList();
+            renderGlobalPieChart();
+
+            document.getElementById('dashboard-view').style.display = 'block';
+            document.getElementById('detail-view').style.display = 'none';
+        };
+
+        const renderSourceList = () => {
+            const listContainer = document.getElementById('source-list');
+            listContainer.innerHTML = ''; 
+
+            if (APP_STATE.sources.length === 0) {
+                listContainer.innerHTML = `<p style="text-align: center; color: #777; padding: 20px;">No earning sources added yet. Click 'Add Source' above!</p>`;
+                return;
+            }
+
+            APP_STATE.sources.forEach(source => {
+                const total = calculateSourceTotal(source);
+                const sourceCard = document.createElement('div');
+                sourceCard.className = 'card source-item';
+                sourceCard.setAttribute('data-id', source.id);
+                sourceCard.onclick = () => showDetailView(source.id);
+
+                sourceCard.innerHTML = `
+                    <div class="source-info">
+                        <div class="source-name">${source.name}</div>
+                        <small>Source Total</small>
+                    </div>
+                    <div class="source-total">${formatCurrency(total)}</div>
+                `;
+                listContainer.appendChild(sourceCard);
+            });
+        };
+        
+        // --- GLOBAL PIE CHART (NEW) ---
+        const renderGlobalPieChart = () => {
+            const globalTotal = calculateGlobalTotal();
+            const sourceNames = APP_STATE.sources.map(s => s.name);
+            const sourceTotals = APP_STATE.sources.map(s => calculateSourceTotal(s));
+
+            const ctx = document.getElementById('global-contribution-chart').getContext('2d');
+
+            if (globalChartInstance) {
+                globalChartInstance.destroy();
+            }
+
+            // Generate dynamic colors based on the theme secondary color
+            const baseColor = getComputedStyle(document.documentElement).getPropertyValue('--color-secondary').trim();
+            const backgroundColors = sourceNames.map((_, i) => 
+                `hsl(${i * (360 / sourceNames.length)}, 70%, 50%)`
+            );
+            
+            // If the total is zero, show a placeholder
+            if (globalTotal === 0) {
+                 sourceNames.push("No Data");
+                 sourceTotals.push(1);
+                 backgroundColors.push('#eeeeee');
+            }
+
+
+            globalChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: sourceNames,
+                    datasets: [{
+                        data: sourceTotals,
+                        backgroundColor: backgroundColors,
+                        hoverOffset: 8,
+                        borderWidth: 1,
+                        borderColor: 'white'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    if (globalTotal === 0) return "No Earnings Logged";
+                                    let label = context.label || '';
+                                    const value = context.parsed;
+                                    const percentage = (value / globalTotal * 100).toFixed(1);
+                                    label += `: ${formatCurrency(value)} (${percentage}%)`;
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        };
+
+        // --- DETAIL VIEW RENDERING ---
+
+        const renderDetailView = (sourceId) => {
+            const source = APP_STATE.sources.find(s => s.id === sourceId);
+            if (!source) return showDashboard();
+            
+            APP_STATE.currentSourceId = sourceId;
+
+            document.getElementById('detail-source-name').textContent = source.name;
+            document.getElementById('current-source-id').value = sourceId;
+
+            renderDetailPieChart(sourceId);
+            renderSourceEarningsList(source);
+
+            document.getElementById('dashboard-view').style.display = 'none';
+            document.getElementById('detail-view').style.display = 'block';
+        };
+        
+        const renderSourceEarningsList = (source) => {
+            const listEl = document.getElementById('source-earnings-list');
+            listEl.innerHTML = '';
+            
+            if (!source.earnings || source.earnings.length === 0) {
+                listEl.innerHTML = `<li style="color: #777; text-align: center; padding: 20px;">No earnings logged for this source yet.</li>`;
+                return;
+            }
+
+            const sortedEarnings = source.earnings.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            sortedEarnings.forEach(earning => {
+                const listItem = document.createElement('li');
+                listItem.className = 'earning-entry';
+                listItem.innerHTML = `
+                    <span class="earning-date">${new Date(earning.date).toLocaleDateString()}</span>
+                    <span class="earning-amount">${formatCurrency(earning.amount)}</span>
+                `;
+                listEl.appendChild(listItem);
+            });
+        };
+
+        const renderDetailPieChart = (currentSourceId) => {
+            const totalGlobal = calculateGlobalTotal();
+            const source = APP_STATE.sources.find(s => s.id === currentSourceId);
+            const currentSourceTotal = calculateSourceTotal(source);
+            const othersTotal = totalGlobal - currentSourceTotal;
+
+            const ctx = document.getElementById('contribution-chart').getContext('2d');
+
+            if (detailChartInstance) {
+                detailChartInstance.destroy();
+            }
+            
+            // Use light secondary color for this source
+            const lightSecondary = getComputedStyle(document.documentElement).getPropertyValue('--color-light-secondary').trim();
+            const primary = getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim();
+
+            detailChartInstance = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['This Source', 'All Other Sources'],
+                    datasets: [{
+                        data: [currentSourceTotal, othersTotal],
+                        backgroundColor: [
+                            lightSecondary, /* Uses light orange/secondary theme color */
+                            primary
+                        ],
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.label || '';
+                                    if (label) { label += ': '; }
+                                    const value = context.parsed;
+                                    const percentage = (totalGlobal > 0) ? (value / totalGlobal * 100).toFixed(1) : 0;
+                                    label += `${formatCurrency(value)} (${percentage}%)`;
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        };
+
+        // --- EVENT HANDLERS ---
+
+        const showDetailView = (sourceId) => { renderDetailView(sourceId); };
+        const showDashboard = () => { APP_STATE.currentSourceId = null; renderDashboard(); };
+        const initializeDateInput = () => { 
+            document.getElementById('earning-date').value = new Date().toISOString().split('T')[0];
+        };
+
+        // Source Modal Listener
+        document.getElementById('add-source-btn').addEventListener('click', () => {
+            openModal('source-modal');
+        });
+
+        document.getElementById('add-source-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('source-name').value.trim();
+            if (name) {
+                APP_STATE.sources.push({ id: generateUUID(), name: name, earnings: [] });
+                saveData();
+                renderDashboard();
+                document.getElementById('source-name').value = '';
+                closeModal('source-modal');
+            }
+        });
+        
+        // Earning Modal Listener
+        document.getElementById('add-earning-btn').addEventListener('click', () => {
+            initializeDateInput();
+            openModal('earning-modal');
+        });
+
+        document.getElementById('add-earning-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const sourceId = document.getElementById('current-source-id').value;
+            const amount = parseFloat(document.getElementById('earning-amount').value);
+            const date = document.getElementById('earning-date').value;
+
+            if (sourceId && amount > 0 && date) {
+                const sourceIndex = APP_STATE.sources.findIndex(s => s.id === sourceId);
+                if (sourceIndex !== -1) {
+                    APP_STATE.sources[sourceIndex].earnings.push({ amount: amount, date: date });
+                    
+                    saveData();
+                    closeModal('earning-modal');
+                    
+                    // Re-render everything affected
+                    renderDashboard(); 
+                    renderDetailView(sourceId); 
+                    document.getElementById('earning-amount').value = '';
+                }
+            }
+        });
+
+        // Settings Listeners
+        document.getElementById('open-settings-btn').addEventListener('click', () => {
+            document.getElementById('currency-symbol').value = APP_STATE.settings.currencySymbol;
+            document.getElementById('ui-theme').value = APP_STATE.settings.theme;
+            openModal('settings-modal');
+        });
+
+        document.getElementById('settings-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const newCurrency = document.getElementById('currency-symbol').value.trim();
+            const newTheme = document.getElementById('ui-theme').value;
+
+            APP_STATE.settings.currencySymbol = newCurrency;
+            APP_STATE.settings.theme = newTheme;
+            
+            applyTheme(newTheme);
+            saveData();
+            closeModal('settings-modal');
+            renderDashboard(); // Re-render to apply new currency and theme colors
+            if (APP_STATE.currentSourceId) {
+                renderDetailView(APP_STATE.currentSourceId); // Ensure detail view is updated if active
+            }
+        });
+
+        document.getElementById('back-to-dashboard-btn').addEventListener('click', showDashboard);
+
+
+        // --- INITIALIZATION ---
+        const init = () => {
+            loadData();
+            applyTheme(APP_STATE.settings.theme); // Apply saved theme immediately
+            renderDashboard();
+        };
+
+        window.onload = init;
+    </script>
+</body>
+</html>
